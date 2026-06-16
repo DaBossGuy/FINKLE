@@ -62,7 +62,8 @@ async function setStatusSmp(){
     if (serverRunning == true) {
         client.user.setActivity({ name: 'craig', type: ActivityType.Custom, state: 'FINKLE SMP ONLINE @ play.sebatian.us' })
     } else {
-        client.user.setActivity({ name: 'craig', type: ActivityType.Custom, state: '❌FINKLE SMP OFFLINE????❌' })
+        // client.user.setActivity({ name: 'craig', type: ActivityType.Custom, state: '❌FINKLE SMP OFFLINE????❌' })
+        client.user.setActivity({ name: 'craig', type: ActivityType.Custom, state: 'FINKLE SMP HIBERNATING💤' })
     }
     
 }
