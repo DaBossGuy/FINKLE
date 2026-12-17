@@ -1,5 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
+const { Keyv } = require('keyv');
+const { balances } = require('./database.js')
 const { Client, Collection, Events, GatewayIntentBits, MessageFlags, Partials, ActivityType } = require('discord.js');
 const { token, openRouterKey, craftyUsername, craftyPassword } = require('./config.json');
 process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
@@ -143,7 +145,7 @@ client.guilds.fetch('977305913377579078')
 console.log('\x1b[32mUgh\x1b[0m')
 
 client.on(Events.InteractionCreate, async (interaction) => {
-    if (!interaction.isChatInputCommand()) return;
+    if (interaction.isChatInputCommand()) {
     const command = interaction.client.commands.get(interaction.commandName);
     if (!command) {
         console.error(`No command matching ${interaction.commandName} was found.`);
@@ -163,6 +165,52 @@ client.on(Events.InteractionCreate, async (interaction) => {
                 content: 'There was an error while executing this command!',
                 flags: MessageFlags.Ephemeral,
             });
+        }
+    }}
+    
+
+    if (interaction.isButton()) {
+        // Check which button was clicked using the customId we set earlier
+        if (interaction.customId === 'work_button') {
+            const userId = interaction.user.id;
+            
+            let userBalance = (await balances.get(userId)) || 0;
+
+            // In a real economy, you'd add money to a database here.
+            const earnedCoins = Math.floor(Math.random() * 100) + 1; 
+
+            userBalance += earnedCoins
+            // Acknowledge the button click by replying
+            await balances.set(userId, userBalance);
+            
+            
+            await interaction.reply({ 
+                content: `You worked hard and earned **${earnedCoins} dollars!** You now have **${userBalance} dollars**`, 
+                ephemeral: true // Ephemeral means ONLY the user who clicked it sees this message
+            });
+            
+            // NOTE: If you wanted to edit the original Embed instead of replying, 
+            // you would use: await interaction.update({ embeds: [newEmbed] })
+        }
+    }
+    if (interaction.isStringSelectMenu()) {
+        console.log("STEP UNO")
+        if (interaction.customId === 'stock_selector') {
+            console.log("STEP DOS")
+            console.log(interaction.values)
+            if (interaction.values == 'dougbuckv') {
+                console.log("STEP TRES")
+            //     try {interaction.update(
+            //         {   
+            //             components: [],
+            //             //flags: [],
+            //             //content: 'yurt',
+                        
+            //         }
+            //     )} catch (error) {
+            //         console.error(error)
+            //     }
+             }
         }
     }
     console.log(interaction);
@@ -193,7 +241,7 @@ client.on(Events.MessageCreate, async (message) => {
         try {
             // --- A. FETCH HISTORY ---
             // Fetch the last 30 messages from the channel
-            const fetchedMessages = await message.channel.messages.fetch({ limit: 17 });
+            const fetchedMessages = await message.channel.messages.fetch({ limit: 100 });
 
             // Discord gives us data "Newest First". We need to reverse it to "Oldest First"
             // so the AI reads the conversation in chronological order.
@@ -236,7 +284,7 @@ client.on(Events.MessageCreate, async (message) => {
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify({
-                    "model": "nvidia/nemotron-3-nano-30b-a3b:free",
+                    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
                     "messages": apiMessages // We send the whole conversation history
                 })
             });
